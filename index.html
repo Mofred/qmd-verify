@@ -50,6 +50,8 @@ button{width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radi
     show('bad',/OOB/.test(s)?'This link was already used or has expired':/EMAIL/.test(s)?'That email does not match':/PERMISSION|403/.test(s)?'Verified, but QMD could not be told':'Could not verify',
       /OOB/.test(s)?'In QMD press "Send the email again" and open the newest email.':/EMAIL/.test(s)?'Type the licence email exactly as in QMD.':/PERMISSION|403/.test(s)?'The Firestore rules need the "proofs" part (see the setup steps). ('+s.slice(0,50)+')':'Check the internet connection and open the link again. ('+s.slice(0,60)+')');
     if(/EMAIL_NOT|INVALID_EMAIL/.test(s))$('ask').hidden=false}
+  if(!oob&&n&&em){                          // Google's own page verified the email, then "Continue" brought us here: the random number only travels in that email
+    show('','Telling QMD…','One moment.');note(em).then(done).catch(fail);return}
   if(!oob){show('bad','This page needs the link from the QMD email','Open the email from qmd-quantum and tap the link inside it.');return}
   if(mode==='verifyEmail'){
     post(ID+'update?key='+KEY,{oobCode:oob}).then(function(j){return note(j.email)}).then(done).catch(fail);return}
