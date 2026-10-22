@@ -25,32 +25,45 @@ button{width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radi
 <h1 id="t">Checking the link…</h1>
 <p id="m">One moment.</p>
 <div id="ask" hidden><input id="em" type="email" autocomplete="email" placeholder="Licence email"><button id="go">Continue</button></div>
+<form id="pw" hidden><input id="p1" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)"><input id="p2" type="password" autocomplete="new-password" placeholder="Type it again"><button>Save the new password</button></form>
 </main>
 <script>
 (function(){
   var KEY='AIzaSyABG5X_zNziJJqikIclzJzI-dVOb3uD-Kw',DB='https://firestore.googleapis.com/v1/projects/qmd-quantum/databases/(default)/documents';
-  var AUTH='https://identitytoolkit.googleapis.com/v1/accounts:signInWithEmailLink?key='+KEY;
+  var ID='https://identitytoolkit.googleapis.com/v1/accounts:';
   var got={};
   function take(s){try{var p=new URLSearchParams(s);p.forEach(function(v,k){if(!got[k])got[k]=v;if(/^(continueUrl|link|deep_link_id)$/.test(k)){try{take(new URL(v).search)}catch(e){}}})}catch(e){}}
   take(location.search);
-  var oob=got.oobCode,n=got.n,em=got.e,why=got.w;
+  var oob=got.oobCode,mode=got.mode||'signIn',n=got.n,em=got.e,why=got.w;
   var $=function(i){return document.getElementById(i)};
   function show(kind,t,m){$('ic').className='icon '+(kind||'');$('ic').innerHTML=kind==='ok'?'&#10003;':kind==='bad'?'!':'<div class="spin"></div>';$('t').textContent=t;$('m').textContent=m}
-  if(!oob||!n){show('bad','This page needs the link from the QMD email','Open the email "Sign in to qmd-quantum" and tap the link inside it.');return}
-  function run(email){
+  function post(url,body,tok){return fetch(url,{method:url.indexOf(DB)===0?'PATCH':'POST',headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j})})}
+  function note(email,uid,tok){            // the one-time note QMD on the phone is waiting for
+    if(!n)return Promise.resolve();
+    var f={fields:{email:{stringValue:String(email||'').toLowerCase()},at:{timestampValue:new Date().toISOString()},why:{stringValue:why||''}}};
+    var a=post(DB+'/proofs/'+encodeURIComponent(n),f);
+    var b=uid&&tok?post(DB+'/users/'+uid+'/proofs/'+encodeURIComponent(n),f,tok).catch(function(){}):Promise.resolve();
+    return Promise.all([a,b])}
+  function done(){show('ok','Verified',!n?'Your email is verified. You can close this page.':why==='reclaim'?'Go back to QMD: the people and phones you ticked are being reclaimed.':'Go back to QMD: it carries on by itself. You can close this page.')}
+  function fail(e){var s=String(e.message||e);
+    show('bad',/OOB/.test(s)?'This link was already used or has expired':/EMAIL/.test(s)?'That email does not match':/PERMISSION|403/.test(s)?'Verified, but QMD could not be told':'Could not verify',
+      /OOB/.test(s)?'In QMD press "Send the email again" and open the newest email.':/EMAIL/.test(s)?'Type the licence email exactly as in QMD.':/PERMISSION|403/.test(s)?'The Firestore rules need the "proofs" part (see the setup steps). ('+s.slice(0,50)+')':'Check the internet connection and open the link again. ('+s.slice(0,60)+')');
+    if(/EMAIL_NOT|INVALID_EMAIL/.test(s))$('ask').hidden=false}
+  if(!oob){show('bad','This page needs the link from the QMD email','Open the email from qmd-quantum and tap the link inside it.');return}
+  if(mode==='verifyEmail'){
+    post(ID+'update?key='+KEY,{oobCode:oob}).then(function(j){return note(j.email)}).then(done).catch(fail);return}
+  if(mode==='resetPassword'){
+    show('','Choose a new password','For your QMD (Firebase) account.');$('pw').hidden=false;
+    $('pw').onsubmit=function(ev){ev.preventDefault();var a=$('p1').value,b=$('p2').value;
+      if(a.length<8){$('m').textContent='Use at least 8 characters.';return}if(a!==b){$('m').textContent='The two passwords are not the same.';return}
+      $('pw').hidden=true;show('','Saving…','One moment.');
+      post(ID+'resetPassword?key='+KEY,{oobCode:oob,newPassword:a}).then(function(){show('ok','Password changed','Go back to QMD and sign in with the new password.')}).catch(fail)};
+    return}
+  if(mode==='recoverEmail'){post(ID+'update?key='+KEY,{oobCode:oob}).then(function(){show('ok','Email restored','Your account email is back. Sign in to QMD again.')}).catch(fail);return}
+  function run(email){                     // mode=signIn: a sign-in link (older QMD versions)
     show('','Checking the link…','One moment.');$('ask').hidden=true;
-    fetch(AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,oobCode:oob})})
-    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j})})
-    .then(function(j){
-      var doc=DB+'/users/'+j.localId+'/proofs/'+encodeURIComponent(n);
-      return fetch(doc,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+j.idToken},
-        body:JSON.stringify({fields:{at:{timestampValue:new Date().toISOString()},why:{stringValue:why||''}}})})
-      .then(function(r){if(!r.ok)throw new Error('NOTE '+r.status)})})
-    .then(function(){show('ok','Verified',why==='reclaim'?'Go back to QMD: the people and phones you ticked are being reclaimed.':'Go back to QMD: it carries on by itself. You can close this page.')})
-    .catch(function(e){var s=String(e.message||e);
-      show('bad',/INVALID_OOB|EXPIRED_OOB|OOB/.test(s)?'This link was already used or has expired':/EMAIL/.test(s)?'That email does not match':'Could not verify',
-        /OOB/.test(s)?'In QMD press "Send the email again" and tap the newest email.':/EMAIL/.test(s)?'Type the licence email exactly as in QMD.':'Check the internet connection and open the link again. ('+s.slice(0,60)+')');
-      if(/EMAIL/.test(s)){$('ask').hidden=false}})}
+    post(ID+'signInWithEmailLink?key='+KEY,{email:email,oobCode:oob}).then(function(j){return note(email,j.localId,j.idToken)}).then(done).catch(fail)}
   $('go').onclick=function(){var v=$('em').value.trim();if(v)run(v)};
   if(em)run(em);else{show('','Which email is this?','Type the licence email the link was sent to.');$('ask').hidden=false}
 })();
