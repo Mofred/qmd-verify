@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QMD Verification</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#14213d;--muted:#5b6478;--ok:#12805c;--bad:#b42318;--accent:#1d4ed8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1320;--card:#162033;--ink:#e8edf7;--muted:#9aa6bd;--ok:#3ccf91;--bad:#ff7a6b;--accent:#7aa2ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
+.card{background:var(--card);border-radius:20px;padding:28px 24px;max-width:420px;width:100%;box-shadow:0 10px 40px -20px rgba(0,0,0,.35);text-align:center}
+.brand{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.icon{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:32px;color:#fff;background:var(--accent)}
+.icon.ok{background:var(--ok)}.icon.bad{background:var(--bad)}
+h1{font-size:22px;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 10px;color:var(--muted)}
+input{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--muted) 40%,transparent);background:transparent;color:var(--ink);margin:8px 0}
+button{width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid #fff;border-right-color:transparent;animation:s .9s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style></head>
+<body><main class="card">
+<div class="brand">Quantum Magic Diary</div>
+<div id="ic" class="icon"><div class="spin"></div></div>
+<h1 id="t">Checking the link…</h1>
+<p id="m">One moment.</p>
+<div id="ask" hidden><input id="em" type="email" autocomplete="email" placeholder="Licence email"><button id="go">Continue</button></div>
+</main>
+<script>
+(function(){
+  var KEY='AIzaSyABG5X_zNziJJqikIclzJzI-dVOb3uD-Kw',DB='https://firestore.googleapis.com/v1/projects/qmd-quantum/databases/(default)/documents';
+  var AUTH='https://identitytoolkit.googleapis.com/v1/accounts:signInWithEmailLink?key='+KEY;
+  var got={};
+  function take(s){try{var p=new URLSearchParams(s);p.forEach(function(v,k){if(!got[k])got[k]=v;if(/^(continueUrl|link|deep_link_id)$/.test(k)){try{take(new URL(v).search)}catch(e){}}})}catch(e){}}
+  take(location.search);
+  var oob=got.oobCode,n=got.n,em=got.e,why=got.w;
+  var $=function(i){return document.getElementById(i)};
+  function show(kind,t,m){$('ic').className='icon '+(kind||'');$('ic').innerHTML=kind==='ok'?'&#10003;':kind==='bad'?'!':'<div class="spin"></div>';$('t').textContent=t;$('m').textContent=m}
+  if(!oob||!n){show('bad','This page needs the link from the QMD email','Open the email "Sign in to qmd-quantum" and tap the link inside it.');return}
+  function run(email){
+    show('','Checking the link…','One moment.');$('ask').hidden=true;
+    fetch(AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,oobCode:oob})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j})})
+    .then(function(j){
+      var doc=DB+'/users/'+j.localId+'/proofs/'+encodeURIComponent(n);
+      return fetch(doc,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+j.idToken},
+        body:JSON.stringify({fields:{at:{timestampValue:new Date().toISOString()},why:{stringValue:why||''}}})})
+      .then(function(r){if(!r.ok)throw new Error('NOTE '+r.status)})})
+    .then(function(){show('ok','Verified',why==='reclaim'?'Go back to QMD: the people and phones you ticked are being reclaimed.':'Go back to QMD: it carries on by itself. You can close this page.')})
+    .catch(function(e){var s=String(e.message||e);
+      show('bad',/INVALID_OOB|EXPIRED_OOB|OOB/.test(s)?'This link was already used or has expired':/EMAIL/.test(s)?'That email does not match':'Could not verify',
+        /OOB/.test(s)?'In QMD press "Send the email again" and tap the newest email.':/EMAIL/.test(s)?'Type the licence email exactly as in QMD.':'Check the internet connection and open the link again. ('+s.slice(0,60)+')');
+      if(/EMAIL/.test(s)){$('ask').hidden=false}})}
+  $('go').onclick=function(){var v=$('em').value.trim();if(v)run(v)};
+  if(em)run(em);else{show('','Which email is this?','Type the licence email the link was sent to.');$('ask').hidden=false}
+})();
+</script>
+</body></html>
