@@ -1,0 +1,1 @@
+{"versionCode": 364, "versionName": "0.19.49", "apk": "QMD-0.19.49.apk", "sha256": "60b9be347c9406091163f4167429a7df8d6bb3fe03f19c4a53e92d51da9c8398", "size": 4046189, "notes": "Fixed: Approval Status: the day \"Asking starts from\" now stays on the day you choose (it went back to the earliest day after syncing with the team)."}
