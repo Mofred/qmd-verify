@@ -1,0 +1,1 @@
+{"version": "0.51.1", "file": "QMD-Connector-Setup-0.51.1.exe", "sha256": "46daeee88a5253c3b0ae5eb4c0f6c4c24f6696551156459933b7e3c83313f759", "size": 10613048, "notes": "Fixed: opening stock per godown for items kept in a compound unit such as Bag of 50 Kg (TallyPrime said No QUANTITY given)."}

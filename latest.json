@@ -1,0 +1,1 @@
+{"versionCode": 428, "versionName": "0.19.113", "apk": "QMD-0.19.113.apk", "sha256": "196e9b37b2e06f6d1930817ad85503976230ccf3652b30b9097e3c510badb243", "size": 4263514, "notes": "Fixed: Stock for a godown no longer says an older QMD Connector is on the Tally PC after it was updated. New: choose the small unit, the other unit or both (1-3) in Stock for a godown."}
