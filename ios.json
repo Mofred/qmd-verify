@@ -1,0 +1,1 @@
+{"version": "0.19.149", "file": "QMD-iOS-0.19.149.ipa", "sha256": "fc0a6e2a8b900dbe232ab763c359f193a6bf4d28d52d9648d7b7b15c3cd78d5d", "size": 3212336, "notes": "Quantum Audit Query now always shows the newest changes: before, changes received while QMD was in the background could stay hidden. Edits that QMD Guard saw between two syncs are listed too (with connector 0.56.1)."}
