@@ -1,0 +1,1 @@
+{"version": "2.0.3", "file": "QMD-iOS-2.0.3.ipa", "sha256": "345b5725c4f9eb4b1ff7c35bf78ff7facfef82d8d8e3802129282f8de99f753e", "size": 3220868, "notes": "Home no longer freezes on a big company while its summary is worked out. Payment, Receipt and Journal have a Cost centre box when the company uses cost centres in TallyPrime, for ledgers that ask for one."}
