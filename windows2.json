@@ -1,1 +1,1 @@
-{"version": "2.0.7", "file": "QMD-Windows-2.0.7.zip", "sha256": "1a2cade1c97eebb462ca8ae8c4b75709705dde71c937b98b779ab20b9a38672f", "size": 17487926, "notes": "QMD for Windows is now called Desktop QMD: the same app, a new name. When a problem you reported is fixed, QMD now tells you here."}
+{"version": "2.0.8", "file": "QMD-Windows-2.0.8.zip", "sha256": "d7040d8cc6fd0a48c2ebdebecafdf6cc2f5a47e94fba2b74d6bda2b2590e2675", "size": 17501925, "notes": "A simpler start: user name, PIN or password, Create. Add a user in Menu & Settings. Passwords with letters work at the lock."}
