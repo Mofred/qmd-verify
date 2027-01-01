@@ -1,1 +1,1 @@
-{"version": "2.0.8", "file": "QMD-iOS-2.0.8.ipa", "sha256": "2a6d8751337754837326dda34bd7dfdbce5ce94a27d2eadf94ee754aa25b0a3a", "size": 3224010, "notes": "The same pages as QMD 2.0.8 for Android. Nothing changes on the iPhone."}
+{"version": "2.0.9", "file": "QMD-iOS-2.0.9.ipa", "sha256": "56a8a8e36ec4c1a427f601e3e096237b959c9328a7f6ae3c4e28578e4aacc41c", "size": 3226760, "notes": "When a problem you had is fixed in a newer QMD, QMD now tells you, with a button to update. In English, Kiswahili, French and Portuguese."}
